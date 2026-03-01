@@ -12,6 +12,8 @@
         <meta name="viewport" content="width=device-width" />
         <link rel="stylesheet" href="{/f:tree/@base-url}style.css" />
         <link rel="stylesheet" href="{/f:tree/@base-url}katex.min.css" />
+        <script defer="defer" src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+        <script defer="defer" src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
         <script type="text/javascript">
           <xsl:if test="/f:tree/f:frontmatter/f:source-path">
             <xsl:text>window.sourcePath = '</xsl:text>
@@ -20,36 +22,55 @@
           </xsl:if>
         </script>
         <script type="module" src="{/f:tree/@base-url}forester.js"></script>
+        <script type="module" src="{/f:tree/@base-url}forester.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.28.1/cytoscape.min.js"></script>
+        <script type="module" src="{/f:tree/@base-url}graph.js"></script>
         <title>
           <xsl:value-of select="/f:tree/f:frontmatter/f:title/@text" />
         </title>
       </head>
       <body>
         <ninja-keys placeholder="Start typing a note title or ID"></ninja-keys>
-        <xsl:if test="not(/f:tree[@root = 'true'])">
-          <header class="header">
-            <nav class="nav">
-              <div class="logo">
-                <a href="{/f:tree/@base-url}index.html" title="Home">
-                  <xsl:text>« Home</xsl:text>
-                </a>
-              </div>
-            </nav>
-          </header>
-        </xsl:if>
         <div id="grid-wrapper">
+          <xsl:if test="not(/f:tree[@root = 'true'])">
+            <header class="header">
+              <nav class="nav">
+                <div class="logo">
+                  <a href="{/f:tree/@base-url}index.html" title="Home">
+                    <xsl:text>« Home</xsl:text>
+                  </a>
+                </div>
+              </nav>
+            </header>
+          </xsl:if>
+          <xsl:if test="f:tree/f:mainmatter/f:tree[not(@toc='false')] and not(/f:tree/f:frontmatter/f:meta[@name = 'toc']/.='false')">
+            <details class="floating-toc">
+              <summary class="toc-toggle">☰</summary>
+              <nav id="toc">
+                <div class="block">
+                  <xsl:apply-templates select="f:tree/f:mainmatter" mode="toc" />
+                </div>
+              </nav>
+            </details>
+          </xsl:if>
           <article>
             <xsl:apply-templates select="f:tree" />
           </article>
-          <xsl:if test="f:tree/f:mainmatter/f:tree[not(@toc='false')] and not(/f:tree/f:frontmatter/f:meta[@name = 'toc']/.='false')">
-            <nav id="toc">
-              <div class="block">
-                <h1>Table of Contents</h1>
-                <xsl:apply-templates select="f:tree/f:mainmatter" mode="toc" />
-              </div>
-            </nav>
-          </xsl:if>
+          <aside id ="graph-panel">
+            </aside>
         </div>
+        <script type="text/javascript">
+          document.addEventListener('click', function(event) {
+            var tocDetails = document.querySelector('details.floating-toc');
+            if (tocDetails) {
+              if (tocDetails.hasAttribute('open')) {
+                if (!tocDetails.contains(event.target)) {
+                  tocDetails.removeAttribute('open');
+                }
+              }
+            }
+          });
+        </script>
       </body>
     </html>
   </xsl:template>

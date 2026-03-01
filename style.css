@@ -70,6 +70,18 @@
   /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
 }
 
+@font-face {
+  font-family: 'Source Han Sans';
+  font-style: normal;
+  src: url(fonts/SourceHanSansSC-VF.ttf.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Source Han Serif';
+  font-style: normal;
+  src: url(fonts/SourceHanSerifSC-VF.ttf.woff2) format('woff2');
+}
+
 :root {
   --content-gap: 15px;
   --radius: 5px;
@@ -128,9 +140,14 @@ code {
 }
 
 body {
-  font-family: "Inria Sans";
+  font-family: "Inria Sans", "Source Han Sans";
   font-size: 12pt;
   line-height: 1.55;
+}
+
+em, i, blockquote, figcaption, .macro-doc {
+  font-family: "Inria Sans", "Source Han Serif";
+  font-style: italic;
 }
 
 math {
@@ -191,7 +208,8 @@ footer h2 {
     transition: ease all .2s;
   }
 
-  #grid-wrapper>nav {
+  /* Hide the floating TOC on mobile screens */
+  #grid-wrapper>details.floating-toc {
     display: none;
     transition: ease all .2s;
   }
@@ -206,22 +224,102 @@ footer h2 {
 
   #grid-wrapper {
     display: grid;
-    grid-template-columns: 90ex;
+    /* grid-template-columns: 90ex 1fr; */
+    grid-template-columns: 2fr 3fr;
+    column-gap: 2em;
+    min-height: 90vh;
   }
 }
 
-body>header {
+#grid-wrapper>article {
+  grid-column: 1;
+}
+
+/* Graph Panel Styling with Light Yellow Grid Paper */
+#graph-panel {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  border-radius: var(--radius);
+  border: 1px solid #ccc;
+  background-color: #ffffe0; 
+  background-image: 
+    repeating-linear-gradient(transparent, transparent 19px, #e5e5c3 19px, #e5e5c3 20px),
+    repeating-linear-gradient(90deg, transparent, transparent 19px, #e5e5c3 19px, #e5e5c3 20px);
+  
+  /* Make the panel stay in view while scrolling the document */
+  position: sticky;
+  top: 2em;
+  align-self: start; /* Critical: stops the element from stretching to the article's full height */
+  height: calc(100vh - 4em);
+  overflow: hidden;
+}
+
+#grid-wrapper>header {
+  grid-column: 1;
   margin-bottom: 0.5em;
 }
 
 #grid-wrapper>article {
   max-width: 90ex;
   margin-right: auto;
-  grid-column: 1;
+  grid-column: 1; /* Place article in the single column */
 }
 
-#grid-wrapper>nav {
-  grid-column: 2;
+/* Floating TOC Styles */
+details.floating-toc {
+  position: fixed;
+  top: 2em;
+  left: 0; /* Anchored flush to the left edge */
+  z-index: 1000;
+}
+
+summary.toc-toggle {
+  cursor: pointer;
+  background-color: white;
+  border: 1px solid #ccc;
+  border-left: none; /* Remove left border so it connects to the screen edge */
+  
+  /* Make it a square */
+  width: 40px;
+  height: 40px;
+  
+  /* Center the icon */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  /* Round only the right corners to look like a tab */
+  border-radius: 0 var(--radius) var(--radius) 0;
+  box-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+  font-size: 1.2em;
+  font-weight: bold;
+  list-style-type: none;
+
+  transform: translateX(-50%);
+  transition: transform 0.2s ease-out, background-color 0.2s ease;
+}
+
+summary.toc-toggle::-webkit-details-marker {
+  display: none;
+}
+
+summary.toc-toggle:hover {
+  /* Changed from transparent rgba to a solid, opaque light-blue */
+  background-color: #e6f2ff;
+  transform: translateX(0);
+}
+
+details.floating-toc nav#toc {
+  margin-top: 5pt;
+  margin-left: 10pt; /* Push the menu slightly off the edge */
+  background-color: white;
+  border: 1px solid #ccc;
+  padding: 15pt;
+  border-radius: var(--radius);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  max-height: 80vh;
+  width: 300px;
+  overflow-y: auto;
 }
 
 details>summary>header {
@@ -239,11 +337,13 @@ details h1 {
 
 section .block[data-taxon] details>summary>header>h1 {
   font-size: 12pt;
+  /* color: #e55749; */
 }
 
 span.taxon {
-  color: #444;
+  color: #4e49e5;
   font-weight: bolder;
+  font-variant: small-caps;
 }
 
 
@@ -253,7 +353,7 @@ span.taxon {
 
 
 article>section>details>summary>header>h1 {
-  font-size: 1.5em;
+  font-size: 1.5em; /* org: 1.5em */
 }
 
 details>summary {
@@ -622,3 +722,171 @@ ol li ol li ol {
  background-color: #bbb;
  color: white;
 }
+
+/* Graph Card Stack Container */
+#graph-card-stack {
+  position: absolute;
+  top: 20px;
+  bottom: 20px;
+  right: 20px;
+  width: 350px; /* Wider card as requested */
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  z-index: 100;
+  pointer-events: none; /* Let clicks pass through empty spaces to the canvas */
+}
+
+/* Individual Graph Card */
+.graph-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1; /* Auto-divide available vertical space equally */
+  min-height: 0; /* Critical for Flexbox scrolling */
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid #ccc;
+  border-radius: var(--radius);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  pointer-events: auto; /* Re-enable clicks on the card itself */
+  font-size: 0.9em;
+  overflow: hidden;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 15px;
+  border-bottom: 1px solid #eee;
+  flex-shrink: 0; /* Freeze title */
+  background: #fff;
+}
+
+.card-header h3 {
+  margin: 0;
+  font-size: 1.1em;
+}
+
+.close-card {
+  background: none;
+  border: none;
+  font-size: 1.5em;
+  line-height: 1;
+  cursor: pointer;
+  color: #888;
+}
+
+.close-card:hover {
+  color: #e74c3c;
+}
+
+.card-body {
+  padding: 15px;
+  overflow-y: auto; /* Scrollable content */
+  flex-grow: 1;
+}
+
+.card-body p {
+  margin-top: 0;
+  color: #333;
+}
+
+.card-footer {
+  padding: 10px 15px;
+  border-top: 1px solid #eee;
+  flex-shrink: 0; /* Freeze footer */
+  background: #fafafa;
+}
+
+.card-footer a {
+  font-size: 0.9em;
+  color: #0064ff;
+  text-decoration: none;
+}
+
+/* Close All Cards Button */
+#close-all-cards {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  background: #e74c3c;
+  color: white;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  z-index: 101;
+  display: none; /* Hidden by default */
+  font-size: 0.9em;
+  font-weight: bold;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+#close-all-cards:hover {
+  background: #c0392b;
+}
+
+/* Styling for "Lower Rank" Aside blocks */
+blockquote.aside {
+    margin: 1em 0;
+    padding-left: 15px;
+    border-left: 3px solid #ccc; /* The grey "quotation" bar */
+    color: #666;                 /* Grey text */
+    font-size: 0.9em;            /* Smaller font */
+    font-style: italic;          /* Optional: distinct "voice" */
+    /* background: #f9f9f9;         Optional: subtle background */
+}
+
+/* =========================================================
+   CARD VISUALIZATION FOR TRANSCLUDED MATHEMATICAL UNITS
+   ========================================================= */
+
+/* 1. Base Card Style for non-section transclusions in main text */
+section.block[data-taxon]:not([data-taxon="Section"]):not([data-taxon="Reference"]):not([data-taxon="Person"]) {
+    background-color: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-left-width: 4px; /* Thick left edge for taxon stroke color */
+    border-left-style: solid;
+    border-left-color: var(--taxon-color, #ccc);
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    padding: 12px 16px;
+    margin-bottom: 1.2em;
+    transition: all 0.2s ease;
+}
+
+/* Remove default Forester hover effects for these specific cards */
+section.block[data-taxon]:not([data-taxon="Section"]):not([data-taxon="Reference"]):not([data-taxon="Person"]):hover {
+    background-color: #ffffff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    transform: translateY(-1px);
+}
+section.block[data-taxon]:not([data-taxon="Section"]):not([data-taxon="Reference"]):not([data-taxon="Person"]):hover > details {
+    background-color: transparent;
+}
+
+/* 2. Taxon Stroke Colors (Main Document Cards) - 定义变量 */
+section.block[data-taxon="Definition"] { --taxon-color: #3498db; }
+section.block[data-taxon="Theorem"], section.block[data-taxon="Claim"] { --taxon-color: #e74c3c; }
+section.block[data-taxon="Proof"], section.block[data-taxon="Evidence"] { --taxon-color: #2ecc71; }
+section.block[data-taxon="Lemma"], section.block[data-taxon="Context"] { --taxon-color: #9b59b6; }
+section.block[data-taxon="Corollary"], section.block[data-taxon="Implication"] { --taxon-color: #1abc9c; }
+section.block[data-taxon="Remark"], section.block[data-taxon="Note"] { --taxon-color: #95a5a6; }
+section.block[data-taxon="Algorithm"] { --taxon-color: #34495e; }
+section.block[data-taxon="Axiom"] { --taxon-color: #e67e22; }
+
+/* 3. Taxon Stroke Colors (Graph Stack Pop-up Cards) */
+.graph-card {
+    border-top-width: 4px;
+    border-top-style: solid;
+    border-top-color: #ccc; /* Fallback */
+}
+.graph-card[data-taxon="Definition"] { border-top-color: #3498db; }
+.graph-card[data-taxon="Theorem"], .graph-card[data-taxon="Claim"] { border-top-color: #e74c3c; }
+.graph-card[data-taxon="Proof"], .graph-card[data-taxon="Evidence"] { border-top-color: #2ecc71; }
+.graph-card[data-taxon="Lemma"], .graph-card[data-taxon="Context"] { border-top-color: #9b59b6; }
+.graph-card[data-taxon="Corollary"], .graph-card[data-taxon="Implication"] { border-top-color: #1abc9c; }
+.graph-card[data-taxon="Remark"], .graph-card[data-taxon="Note"] { border-top-color: #95a5a6; }
+.graph-card[data-taxon="Algorithm"] { border-top-color: #34495e; }
+.graph-card[data-taxon="Axiom"] { --taxon-color: #e67e22; }
