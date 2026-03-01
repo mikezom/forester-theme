@@ -25,6 +25,7 @@
         <script type="module" src="{/f:tree/@base-url}forester.js"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.28.1/cytoscape.min.js"></script>
         <script type="module" src="{/f:tree/@base-url}graph.js"></script>
+        <script defer="defer" src="{/f:tree/@base-url}hover-card.js"></script>
         <title>
           <xsl:value-of select="/f:tree/f:frontmatter/f:title/@text" />
         </title>

@@ -890,3 +890,69 @@ section.block[data-taxon="Axiom"] { --taxon-color: #e67e22; }
 .graph-card[data-taxon="Remark"], .graph-card[data-taxon="Note"] { border-top-color: #95a5a6; }
 .graph-card[data-taxon="Algorithm"] { border-top-color: #34495e; }
 .graph-card[data-taxon="Axiom"] { --taxon-color: #e67e22; }
+
+/* =========================================================
+   HOVER PREVIEW CARD FOR LOCAL TREE LINKS
+   ========================================================= */
+
+#tree-hover-card {
+  position: absolute;
+  z-index: 2000;
+  width: 360px;
+  max-height: 240px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-left: 4px solid var(--hover-taxon-color, #999);
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+  padding: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  overflow: hidden;
+  font-size: 0.9em;
+  line-height: 1.5;
+}
+
+#tree-hover-card.visible {
+  opacity: 1;
+}
+
+#tree-hover-card .hover-card-header {
+  padding: 8px 12px;
+  border-bottom: 1px solid #eee;
+  background: #fafafa;
+}
+
+#tree-hover-card .hover-card-header .hover-card-taxon {
+  font-variant: small-caps;
+  font-weight: bold;
+  font-size: 0.8em;
+  color: var(--hover-taxon-color, #999);
+  margin-right: 6px;
+}
+
+#tree-hover-card .hover-card-header .hover-card-title {
+  font-weight: 600;
+}
+
+#tree-hover-card .hover-card-header .hover-card-id {
+  color: #999;
+  font-size: 0.85em;
+  margin-left: 6px;
+}
+
+#tree-hover-card .hover-card-body {
+  padding: 10px 12px;
+  overflow-y: auto;
+  max-height: 170px;
+  color: #333;
+}
+
+#tree-hover-card .hover-card-body p {
+  margin: 0 0 0.4em 0;
+}
+
+#tree-hover-card .hover-card-body p:last-child {
+  margin-bottom: 0;
+}
